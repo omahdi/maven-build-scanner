@@ -72,6 +72,8 @@ public class LifecycleProfiler extends AbstractEventSpy {
       ExecutionEvent executionEvent = (ExecutionEvent) event;
       MavenProject mavenProject = executionEvent.getProject();
 
+      System.out.println("### onEvent: execution event " + executionEvent.getType());
+
       switch (executionEvent.getType()) {
         case SessionStarted:
           {

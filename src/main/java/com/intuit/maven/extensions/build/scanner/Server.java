@@ -20,7 +20,17 @@ public class Server {
 
   public static void main(String[] args) throws IOException {
     DiskDataStorage diskDataStorage = new DiskDataStorage();
-    HttpServer server = HttpServer.create(new InetSocketAddress(3000), 0);
+    String portEnv = System.getenv("APP_PORT");
+    int port = 3000;
+
+    if (portEnv != null && !portEnv.isEmpty()) {
+      try {
+        port = Integer.parseInt(portEnv);
+      } catch (NumberFormatException e) {
+        System.err.println("Invalid APP_PORT value. Using default port 3000.");
+      }
+    }
+    HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
     server.createContext(
         "/",
         t -> {
