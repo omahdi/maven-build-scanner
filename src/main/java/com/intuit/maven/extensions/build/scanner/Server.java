@@ -93,7 +93,7 @@ public class Server {
           }
         });
 
-    System.out.println("Open http://localhost:3000 to view build scan results");
+    System.out.println("Open http://localhost:" + port + " to view build scan results");
     server.start();
   }
 }

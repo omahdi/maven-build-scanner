@@ -55,7 +55,8 @@ public class LifecycleProfiler extends AbstractEventSpy {
   }
 
   @Override
-  public void init(Context context) {}
+  public void init(Context context) {
+  }
 
   private static String hostname() {
     try {
@@ -67,12 +68,11 @@ public class LifecycleProfiler extends AbstractEventSpy {
 
   @Override
   public synchronized void onEvent(Object event) {
-
     if (event instanceof ExecutionEvent) {
       ExecutionEvent executionEvent = (ExecutionEvent) event;
       MavenProject mavenProject = executionEvent.getProject();
 
-      System.out.println("### onEvent: execution event " + executionEvent.getType());
+      LOGGER.info("onEvent() with execution event {}", executionEvent.getType());
 
       switch (executionEvent.getType()) {
         case SessionStarted:
