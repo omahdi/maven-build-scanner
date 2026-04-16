@@ -9,6 +9,7 @@ import com.intuit.maven.extensions.build.scanner.model.SessionSummary;
 import java.io.File;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import lombok.SneakyThrows;
 
 public class DiskDataStorage {
@@ -66,26 +67,52 @@ public class DiskDataStorage {
     MAPPER.writeValue(new File(path), sessionProfile);
   }
 
-  @SneakyThrows
   public List<ProjectSummary> listProjectSummaries() {
     List<ProjectSummary> items = new LinkedList<>();
-    for (File file : new File(PROJECT_SUMMARIES).listFiles()) {
-      items.add(MAPPER.readValue(file, ProjectSummary.class));
-    }
-    return items;
-  }
-
-  @SneakyThrows
-  public List<SessionSummary> listSessionSummaries(String groupId, String artifactId) {
-    List<SessionSummary> items = new LinkedList<>();
-    for (File file : new File(SESSION_SUMMARIES).listFiles()) {
-      SessionSummary item = MAPPER.readValue(file, SessionSummary.class);
-      if (item.getProject().getGroupId().equals(groupId)
-          && item.getProject().getArtifactId().equals(artifactId)) {
+    for (File file : listJsonFiles(PROJECT_SUMMARIES)) {
+      ProjectSummary item = readOrNull(file, ProjectSummary.class);
+      if (item != null) {
         items.add(item);
       }
     }
     return items;
+  }
+
+  public List<SessionSummary> listSessionSummaries(String groupId, String artifactId) {
+    List<SessionSummary> items = new LinkedList<>();
+    for (File file : listJsonFiles(SESSION_SUMMARIES)) {
+      SessionSummary item = readOrNull(file, SessionSummary.class);
+      if (item != null
+          && item.getProject() != null
+          && groupId.equals(item.getProject().getGroupId())
+          && artifactId.equals(item.getProject().getArtifactId())) {
+        items.add(item);
+      }
+    }
+    return items;
+  }
+
+  private static File[] listJsonFiles(String dir) {
+    File[] files = new File(dir).listFiles();
+    return files == null ? new File[0] : files;
+  }
+
+  private static <T> T readOrNull(File file, Class<T> type) {
+    if (file.length() == 0) {
+      System.err.println("Skipping empty scan file: " + file.getAbsolutePath());
+      return null;
+    }
+    try {
+      return MAPPER.readValue(file, type);
+    } catch (Exception e) {
+      System.err.println(
+          "Skipping unreadable scan file: "
+              + file.getAbsolutePath()
+              + " ("
+              + Objects.toString(e.getMessage(), e.getClass().getSimpleName())
+              + ")");
+      return null;
+    }
   }
 
   @SneakyThrows
